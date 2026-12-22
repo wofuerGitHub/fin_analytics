@@ -317,8 +317,8 @@ for row in result_table.itertuples():
         future = ts_future.iloc[idx+1:][type].cumsum()
         try:
             # hit = future[future >= close].index[0]-idx
-            hit = max(future[future >= close].index[0],11) # max. catch if it doubles within 1 year
-            if hit == 11:
+            hit = future[future >= close].index[0]
+            if hit == future.index[0]: # catch if it doubles within 1 year
                 result[type]["Doubled"] = np.round(close/future[hit],2)
             else:
                 result[type]["Doubled"] = np.round((close-future[hit-1])/(future[hit]-future[hit-1])+hit-idx, 2)
