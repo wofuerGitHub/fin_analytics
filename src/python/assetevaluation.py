@@ -194,6 +194,12 @@ for row in result_table.itertuples():
         # hint: ts = pd.concat([ts_last, ts]) issues with NaN only ts_last
     else:
             ts = ts_last
+
+    if 'eps' not in ts.columns or ts['eps'].dropna().empty:
+        debug_message = debug_message + 'No EPS data available through '+end_date+'\n'
+        print(debug_message)
+        continue
+
     ts.loc[:, 'date'] = pd.to_datetime(ts['date'], format='%Y%m%d')
 
     # adding the future
