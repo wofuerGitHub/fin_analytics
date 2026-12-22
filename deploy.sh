@@ -53,6 +53,7 @@ BRANCH="${ANALYTICS_DEPLOY_BRANCH:-main}"
 REPO="${DEPLOY_ROOT}/repo"
 CONFIG_FILE="${DEPLOY_ROOT}/config.json"
 LOG_FILE="${DEPLOY_ROOT}/fin_analytics.log"
+COMPOSE_PROJECT="fin"
 
 for command in git docker; do
     command -v "${command}" >/dev/null || {
@@ -139,12 +140,34 @@ export ANALYTICS_LOG_PATH="${LOG_FILE}"
 
 compose=(
     docker compose
-    --project-name fin
+    --project-name "${COMPOSE_PROJECT}"
     --project-directory "${REPO}"
     -f "${REPO}/src/docker/docker-compose_analytics.yml"
 )
 
 "${compose[@]}" config --quiet
+
+remove_legacy_name_conflict() {
+    local service="${1}"
+    local container_id project_label service_label
+
+    container_id="$(docker ps -aq --filter "name=^/${service}$")"
+    if [[ -z "${container_id}" ]]; then
+        return
+    fi
+
+    project_label="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "${container_id}")"
+    service_label="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "${container_id}")"
+
+    if [[ "${project_label}" != "${COMPOSE_PROJECT}" || "${service_label}" != "${service}" ]]; then
+        echo "Removing conflicting legacy container ${service} (${container_id:0:12})..."
+        docker rm -f "${container_id}" >/dev/null
+    fi
+}
+
+for service in "${services[@]}"; do
+    remove_legacy_name_conflict "${service}"
+done
 
 echo "Starting analytics containers..."
 if [[ ${#} -eq 1 ]]; then

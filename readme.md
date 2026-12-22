@@ -225,7 +225,7 @@ The following variables customize the deployment:
 | `ANALYTICS_REPO_URL` | `https://github.com/wofuerGitHub/fin_analytics.git` |
 | `ANALYTICS_DEPLOY_BRANCH` | `main` |
 
-The script deliberately refuses to update a checkout with uncommitted changes or one on a different branch. For a private repository, set `ANALYTICS_REPO_URL` to an authenticated SSH or HTTPS URL.
+The script deliberately refuses to update a checkout with uncommitted changes or one on a different branch. Before recreating a service, it removes an exact-name legacy container only when that container does not belong to the expected `fin` Compose project. For a private repository, set `ANALYTICS_REPO_URL` to an authenticated SSH or HTTPS URL.
 
 ## Outputs and logs
 
