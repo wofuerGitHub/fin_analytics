@@ -193,6 +193,40 @@ The analytics stack uses host networking. With the provided database settings, t
 
 The current `docker_start_up.sh` references Dockerfiles under `src/docker/`, although the Dockerfiles are stored in the repository root, and it does not build the board image. Use the explicit build commands above unless the helper is updated.
 
+## Server deployment
+
+`deploy.sh` maintains a clean server-side checkout, pulls the selected branch with a fast-forward-only update, builds the worker images, recreates the containers, and checks that they started without restarting.
+
+Prepare the deployment directory once:
+
+```bash
+sudo mkdir -p /home/docker/fin_analytics
+sudo chown "$USER" /home/docker/fin_analytics
+cp config.json /home/docker/fin_analytics/config.json
+```
+
+Keep the deployment configuration outside the cloned repository. Then copy `deploy.sh` to the server and deploy all workers:
+
+```bash
+./deploy.sh
+```
+
+Deploy only one worker by passing its Compose service name:
+
+```bash
+./deploy.sh fin_analytics_assetevaluation
+```
+
+The following variables customize the deployment:
+
+| Variable | Default |
+| --- | --- |
+| `ANALYTICS_DEPLOY_ROOT` | `/home/docker/fin_analytics` |
+| `ANALYTICS_REPO_URL` | `https://github.com/wofuerGitHub/fin_analytics.git` |
+| `ANALYTICS_DEPLOY_BRANCH` | `main` |
+
+The script deliberately refuses to update a checkout with uncommitted changes or one on a different branch. For a private repository, set `ANALYTICS_REPO_URL` to an authenticated SSH or HTTPS URL.
+
 ## Outputs and logs
 
 - Progress and calculation details are printed to standard output.

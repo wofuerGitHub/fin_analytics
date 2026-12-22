@@ -6,11 +6,8 @@ x-service_defaults: &service_defaults
   restart: always
   tty: true
   volumes:
-    - '/home/wolfgang/Documents/Coding/fin_analytics/config.json:/code/config.json'
-    - '/home/wolfgang/Documents/Coding/fin_analytics/fin_analytics.log:/code/fin_analytics.log'
-    #  volumes:
-#    - '/home/docker/fmp/config.json:/code/config.json'
-#    - '/home/docker/fmp/fmp_crawler.log:/code/fmp_crawler.log'
+    - '${ANALYTICS_CONFIG_PATH:-/home/wolfgang/Documents/Coding/fin_analytics/config.json}:/code/config.json:ro'
+    - '${ANALYTICS_LOG_PATH:-/home/wolfgang/Documents/Coding/fin_analytics/fin_analytics.log}:/code/fin_analytics.log'
   environment:
     - TZ=Europe/Berlin
   deploy:
