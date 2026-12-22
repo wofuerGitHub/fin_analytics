@@ -71,6 +71,8 @@ def trend(known_data_y, known_data_x, new_data_x):
 def growth(known_data_y, known_data_x, new_data_x):
     """GROWTH - exponential approximation"""
     if len(known_data_y[:]) > 0:
+        if not np.isfinite(known_data_y).all():
+            return np.nan
         if min(known_data_y[:]) > 0:
             def func(x, a, b):
                 return a*np.power(b,x/365)              # a*np.power(b,x/365)
