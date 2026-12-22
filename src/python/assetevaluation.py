@@ -221,9 +221,8 @@ for row in result_table.itertuples():
     if len(ts_future['eps'].dropna()) < 11:
         years = 11 - len(ts_future['eps'].dropna())
         ts_past = pd.DataFrame()
-        ts_past['date'] = pd.date_range(start = \
-            dt.date(min(ts_future['date']).year-years, min(ts_future['date']).month, \
-                    min(ts_future['date']).day), \
+        past_start = pd.Timestamp(min(ts_future['date'])) - pd.DateOffset(years=years)
+        ts_past['date'] = pd.date_range(start = past_start, \
                     periods = years, freq = "365d") # approx. 1 year intervals
         ts_past['eps'] = ts_future.loc[0,'eps']
         ts_past['eps*'] = ts_future.loc[0,'eps*']
