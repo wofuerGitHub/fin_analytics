@@ -123,7 +123,15 @@ fi
 for service in "${services[@]}"; do
     dockerfile="$(dockerfile_for_service "${service}")"
     echo "Building ${service} from ${dockerfile}..."
-    docker build --pull --rm +        -f "${REPO}/${dockerfile}" +        -t "${service}:latest" +        "${REPO}"
+    build_command=(
+        docker build
+        --pull
+        --rm
+        -f "${REPO}/${dockerfile}"
+        -t "${service}:latest"
+        "${REPO}"
+    )
+    "${build_command[@]}"
 done
 
 export ANALYTICS_CONFIG_PATH="${CONFIG_FILE}"
